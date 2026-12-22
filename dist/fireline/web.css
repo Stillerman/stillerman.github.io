@@ -1,0 +1,43 @@
+.backChannels {
+  position: absolute;
+  left: 6%;
+  bottom: 4%;
+  color: #ffedcc;
+  font: 25px Cond;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0.28em 0.65em;
+  background: #08252ace;
+  border: 1px solid #f3dfb677;
+  border-radius: 8px;
+}
+.backChannels:hover,
+.backChannels:focus-visible {
+  color: var(--gold);
+  border-color: currentColor;
+}
+a.btn {
+  text-decoration: none;
+  color: inherit;
+  font: 26px/1.08 Cond;
+  text-transform: uppercase;
+}
+a.btn:focus-visible {
+  outline: 4px solid var(--mint);
+}
+.orientation {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .orientation {
+    display: block;
+    position: fixed;
+    bottom: 9%;
+    left: 5%;
+    right: 5%;
+    text-align: center;
+    font: 18px Body;
+    color: var(--cream);
+  }
+}

@@ -1,7 +1,9 @@
 {
   "scripts": {
-    "build": "./node_modules/.bin/parcel build src/index.html",
-    "dev": "./node_modules/.bin/parcel serve src/index.html"
+    "build": "node scripts/check-site.cjs",
+    "dev": "python3 -m http.server 8080 --bind 127.0.0.1 --directory dist",
+    "legacy:build": "./node_modules/.bin/parcel build src/index.html --out-dir .cache/legacy",
+    "legacy:dev": "./node_modules/.bin/parcel serve src/index.html --out-dir .cache/legacy"
   },
   "postcss": {
     "plugins": {
