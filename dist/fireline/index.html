@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <base href="/fireline/">
   <title>FIRELINE • Breakwater</title>
   <meta name="theme-color" content="#062427">
@@ -39,11 +39,12 @@
   <script defer src="js/rail.js"></script>
   <script defer src="js/arrival.js"></script>
   <script defer src="js/clarity.js"></script>
+  <script defer src="js/mobile.js"></script>
   <script defer src="js/ui.js"></script>
 </head>
 <body>
   <main id="stage"><div id="world"></div><canvas id="scene"></canvas><div id="ui"></div><div id="tip" role="tooltip" hidden></div><section id="phase"></section><aside id="modal"></aside><div id="toast"></div><button id="exitFilm" data-a="film">Return to flight · C</button><aside id="word" role="tooltip" hidden></aside><aside id="readback" role="tooltip" hidden></aside><aside id="instrumentTip"></aside><div id="storageFlag" role="status" hidden>Storage unavailable · this flight won’t save</div></main>
-  <div class="orientation">Turn your phone sideways for a larger view.</div>
+  <dialog id="touchSheet" aria-label="Flight details"></dialog>
   <noscript>Enable JavaScript to fly. <a href="/">Game channels</a></noscript>
 </body>
 </html>

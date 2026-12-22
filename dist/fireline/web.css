@@ -26,18 +26,1825 @@ a.btn {
 a.btn:focus-visible {
   outline: 4px solid var(--mint);
 }
-.orientation {
+/* A scaled 1600px child must never expand the page's mobile layout viewport. */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  position: fixed;
+  inset: 0;
+}
+html.phone {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  --bar: 80px;
+}
+.phone body {
+  font:
+    16px/1.22 Body,
+    sans-serif;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.phone button,
+.phone a {
+  touch-action: manipulation;
+}
+.phone #stage {
+  position: absolute;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  width: auto;
+  height: auto;
+  background: #05232a;
+  transform: none;
+}
+.phone #stage:after {
   display: none;
 }
-@media (orientation: portrait) and (max-width: 900px) {
-  .orientation {
-    display: block;
-    position: fixed;
-    bottom: 9%;
-    left: 5%;
-    right: 5%;
-    text-align: center;
-    font: 18px Body;
-    color: var(--cream);
+.phone :is(#world, #scene, #ui, #modal) {
+  width: 100%;
+  height: 100%;
+}
+.phone #scene,
+.phone #world {
+  pointer-events: none;
+  right: auto;
+  bottom: auto;
+}
+.phone #ui {
+  cursor: pointer;
+}
+.phone #stage:not([data-screen='battle']) #scene {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.phone #word,
+.phone #instrumentTip,
+.phone #readback,
+.phone #tip {
+  display: none !important;
+}
+.phone #stage .btn,
+.phone #touchSheet .btn {
+  min-height: 40px;
+  padding: 7px 11px;
+  line-height: 1.08;
+  font-size: 18px;
+  border-width: 1px;
+  border-radius: 9px;
+  white-space: normal;
+}
+.phone :is(button, a):hover {
+  filter: none;
+}
+.phone #stage .btn:active {
+  transform: scale(0.97);
+}
+.phone #stage .round {
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+}
+.phone #stage :is(h1, h2, h3) {
+  line-height: 1.03;
+}
+.phone #stage #ui .arrivals {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(180deg, #001a2100 12%, #021e26c9 39%, #031e24 95%);
+  padding: 4% 7%;
+  gap: 2vh;
+  overflow-y: auto;
+}
+.phone #ui .titleType {
+  position: static;
+  width: 100%;
+  max-width: 455px;
+  text-align: left;
+}
+.phone #ui .titleType h1 {
+  font-size: clamp(65px, min(23vw, 14vh), 112px);
+  letter-spacing: -0.028em;
+  margin: 0 0 6px;
+}
+.phone .titleType .colors {
+  width: min(76vw, 40vh, 360px);
+  height: 5px;
+}
+.phone #stage .titleType nav {
+  margin-top: 2vh;
+  gap: 0;
+}
+.phone #stage .titleType .btn {
+  font-size: clamp(21px, 3.35vh, 32px);
+  padding: 3px 0;
+  min-height: clamp(40px, 6vh, 65px);
+  transform: none;
+  animation: none;
+  opacity: 1;
+  translate: none;
+}
+.phone #stage .titleType .btn:before {
+  display: none;
+}
+.phone #stage .titleType .flyNow {
+  font-size: clamp(32px, 5.3vh, 49px);
+  margin-bottom: 0.3vh;
+}
+.phone #stage .titleType .previous {
+  margin: 0;
+  color: #c0d6cd;
+  font-size: 16px;
+}
+.phone #ui .backChannels {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  min-height: 41px;
+  font-size: 18px;
+  align-self: flex-start;
+}
+.phone .titleEdition {
+  font-size: 13px;
+  bottom: 16px;
+}
+.phone .titleType h2 {
+  font-size: 22px;
+  margin-top: 8px;
+}
+.phone #stage:is([data-screen='home'], [data-screen='graduated']) #world {
+  background-position: 27% center;
+}
+@media (orientation: portrait) {
+  .phone #stage:is([data-screen='home'], [data-screen='graduated']) #world {
+    height: 56%;
+    background-position: 28% 58%;
   }
+}
+@media (orientation: landscape) {
+  .phone #stage #ui .arrivals {
+    display: block;
+    padding: 3vh 6vw;
+    background: linear-gradient(90deg, #00181cf5, #001b2077 50%, transparent);
+  }
+  .phone #ui .titleType h1 {
+    font-size: clamp(46px, 17vh, 130px);
+  }
+  .phone .titleType .colors {
+    width: 50vh;
+  }
+  .phone #stage .titleType nav {
+    margin-top: 1.5vh;
+  }
+  .phone #stage .titleType .btn {
+    min-height: clamp(34px, 10vh, 52px);
+    font-size: clamp(19px, 5.6vh, 32px);
+  }
+  .phone #stage .titleType .flyNow {
+    font-size: clamp(26px, 8vh, 52px);
+  }
+  .phone #ui .backChannels {
+    position: absolute;
+    inset: auto 3% 5% auto;
+    font-size: 17px;
+  }
+  .phone .titleEdition {
+    display: none;
+  }
+}
+/* Shared mission header. Keep the parts strip scrollable on crowded builds. */
+.phone #stage header {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 38px 42px;
+  align-items: center;
+  gap: 0;
+  padding: 0 8px;
+  width: 100%;
+  height: var(--bar);
+  background: #041f25f5;
+  pointer-events: auto;
+  border-bottom: 1px solid #e2ae5a70;
+}
+.phone #stage header .stat {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font: 18px Cond;
+  height: auto;
+  letter-spacing: 0.1px;
+}
+.phone #stage header > .stat {
+  min-width: 0;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone #stage header i:not(.socket i) {
+  height: 14px;
+}
+.phone #stage header > .row {
+  gap: 6px;
+  grid-row: 1;
+  grid-column: 2;
+  justify-content: flex-end;
+}
+.phone header > .row > .stat {
+  order: -1;
+}
+.phone #stage header .row .btn {
+  min-height: 34px;
+  height: 34px;
+  min-width: 34px;
+  box-shadow: none;
+  border-color: #527479;
+  font-size: 16px;
+  white-space: nowrap;
+  padding: 2px 5px;
+}
+.phone header .row .btn:not([data-a='menu'], [data-a='deck']) {
+  display: none;
+}
+.phone #stage header .round svg {
+  width: 19px;
+  height: 19px;
+}
+.phone #ui header .rack {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  height: 42px;
+}
+.phone .sockets {
+  overflow-x: auto;
+  overflow-y: hidden;
+  justify-content: flex-start;
+  gap: 8px;
+  flex: auto;
+  scrollbar-width: none;
+  padding: 4px 6px;
+}
+.phone #stage .socket {
+  min-width: 32px;
+  flex: 0 0 32px;
+  height: 32px;
+}
+.phone #stage .socket i {
+  min-width: 14px;
+  font: 14px/15px Cond;
+}
+.phone #chain {
+  flex: 0 0 112px;
+  min-width: 0;
+  max-width: 130px;
+  height: 34px;
+  display: block;
+  padding: 1px 4px;
+  font: 14px/1 Cond;
+  overflow: hidden;
+}
+.phone #chain div,
+.phone #chain small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font: 14px/1 Cond;
+}
+.phone #chain small {
+  font: 11px/1.2 Body;
+  text-transform: none;
+}
+@media (max-width: 374px) {
+  .phone header .btn[data-a='deck'] {
+    display: none;
+  }
+  .phone #stage header .stat {
+    font-size: 16px;
+  }
+}
+/* Portrait puts the hand under the diorama. Landscape uses a scrollable side rack. */
+.phone #ui.inAir {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--bar) 38px minmax(0, 1fr) clamp(102px, 16dvh, 150px) clamp(
+      100px,
+      17dvh,
+      176px
+    ) 59px;
+  grid-template-areas: 'head' 'brief' 'board' 'advice' 'cards' 'bar';
+}
+.phone #ui.inAir header {
+  grid-area: head;
+}
+.phone #stage #ui.inAir :is(.mission, .cockpit, .intel, .echoBanner, #dock) {
+  display: none !important;
+}
+.phone #brief {
+  grid-area: brief;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  background: #072b30ef;
+  border-bottom: 1px solid #f3bb6560;
+  padding: 4px 12px;
+  font: 18px Cond;
+  color: var(--gold);
+}
+.phone #brief span:last-child {
+  color: #ff9d75;
+}
+.phone #brief span.mint:last-child {
+  color: var(--mint);
+}
+.phone #isleWindow {
+  grid-area: board;
+  pointer-events: none;
+  min-width: 0;
+  min-height: 0;
+}
+.phone #stage #ui.inAir #guide {
+  grid-area: advice;
+  display: flex;
+  position: relative;
+  inset: auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  padding: 7px 11px;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 7px;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #b6e0c9a3;
+  box-shadow: none;
+  background: linear-gradient(#073137f2, #041e23);
+  text-align: left;
+  transform: none;
+  overflow: hidden;
+}
+.phone #guide .advice {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  align-self: center;
+  max-height: 100%;
+  font: clamp(14px, 2.2dvh, 18px)/1.18 Body;
+}
+.phone #guide .advice > button {
+  display: block;
+  text-align: left;
+  margin: 0 0 3px;
+  font: 20px/1.07 Cond;
+  padding: 0;
+  color: var(--gold);
+}
+.phone #guide .advice strong {
+  font: inherit;
+}
+.phone #guide .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  justify-content: center;
+  min-width: 0;
+}
+.phone #guide .actions:empty {
+  display: none;
+}
+.phone #stage #guide .actions button {
+  position: static;
+  margin: 0;
+  width: auto;
+  min-height: 34px;
+  height: auto;
+  flex: 1;
+  padding: 3px 10px;
+  max-height: 50px;
+  font: 19px Cond;
+}
+.phone #stage #guide .actions button[data-a='cancel'] {
+  font: 24px/1 Body;
+  color: var(--cream);
+  border-radius: 6px;
+  background: #ffffff16;
+}
+.phone #stage #guide .actions:has([data-a='reverse']) {
+  display: grid;
+  width: 145px;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 5px;
+}
+.phone #stage #guide .actions:has([data-a='reverse']) button[data-a='play'] {
+  grid-column: 1/-1;
+}
+.phone #stage #guide .actions button[data-a='reverse'] {
+  font-size: 16px;
+  padding: 3px;
+}
+.phone #ui.inAir #hand {
+  grid-area: cards;
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  gap: 7px;
+  padding: 8px 8px 6px;
+  background: linear-gradient(#041e23, #072b2e);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  transform: none;
+  pointer-events: auto;
+}
+.phone #ui #hand .card,
+.phone .card.flyer {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  position: relative;
+  inset: auto;
+  margin: 0;
+  scroll-snap-align: start;
+  height: 100%;
+  border-radius: 9px;
+  padding: 2px;
+  border: 1px solid #142425;
+  transform: none;
+  box-shadow: 0 0 0 1px var(--cream);
+  text-align: center;
+}
+.phone #ui #hand .card {
+  inset: auto !important;
+  transform: none !important;
+}
+.phone #ui #hand.swipe .card {
+  flex: 0 0 18.5%;
+}
+.phone #ui #hand .card.sel {
+  box-shadow:
+    0 0 0 3px #6cffdc,
+    0 0 14px #51ffee9c;
+  filter: brightness(1.12);
+}
+.phone #ui #hand .card.off {
+  filter: saturate(0.52) brightness(0.78);
+}
+.phone #ui #hand .card.cue {
+  box-shadow: 0 0 0 3px #ffcb59;
+}
+.phone #ui #hand .card .title,
+.phone .card.flyer .title {
+  height: 30px;
+  line-height: 1 !important;
+  flex: none;
+  padding: 0;
+  letter-spacing: 0;
+  font-size: clamp(12px, 3.55vw, 19px) !important;
+  white-space: normal;
+  text-align: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.phone #ui #hand .cost,
+.phone .card.flyer .cost {
+  width: 24px;
+  height: 24px;
+  top: 34px;
+  left: 3px;
+  border-width: 2px;
+  font: 18px Cond;
+  box-shadow: 0 0 0 1px #031b20;
+}
+.phone #ui #hand .card .desc,
+.phone .card.flyer .desc {
+  display: none;
+}
+.phone #ui #hand .card .art,
+.phone .card.flyer .art {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  border-width: 1px;
+}
+.phone #ui #hand .stripe.loaded,
+.phone #ui #hand .aimHit {
+  bottom: 1px;
+  left: 0;
+  right: auto;
+  top: auto;
+  font: 12px Cond;
+  padding: 1px 2px;
+}
+.phone #stage .card.flyer {
+  position: absolute;
+  inset: unset;
+  pointer-events: none;
+  z-index: 35;
+}
+.phone #controlBar {
+  grid-area: bar;
+  display: flex;
+  background: #052428;
+  padding: 5px 10px 8px;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+}
+.phone #ui #controlBar :is(#energy, #piles, #end) {
+  margin: 0;
+  position: static;
+  inset: auto;
+  transform: none;
+  box-shadow: none;
+  width: auto;
+  height: 100%;
+  pointer-events: auto;
+}
+.phone #ui #controlBar #energy {
+  font: 23px Cond;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  color: var(--gold);
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+.phone #controlBar #energy svg {
+  width: 23px;
+  height: 26px;
+  margin: 0;
+}
+.phone #ui #controlBar #piles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.phone #ui #controlBar #piles small,
+.phone #ui #end p {
+  display: none;
+}
+.phone #stage #ui #piles button {
+  width: auto;
+  height: 39px;
+  min-height: 0;
+  padding: 3px 7px;
+  border: 1px solid #87b5b099;
+  background: #0e363b;
+  font: 16px Cond;
+  border-radius: 6px;
+  box-shadow: none;
+  transform: none;
+}
+.phone #stage #ui #end button {
+  width: auto;
+  min-width: 90px;
+  height: 100%;
+  min-height: 30px;
+  font: 21px Cond;
+  padding: 3px 12px;
+}
+@media (orientation: portrait) and (max-height: 610px) {
+  .phone #ui.inAir {
+    grid-template-rows: var(--bar) 34px minmax(0, 1fr) 94px 89px 50px;
+  }
+  .phone #stage #ui.inAir #guide {
+    padding: 5px 8px;
+  }
+}
+@media (orientation: landscape) {
+  html.phone {
+    --bar: 45px;
+  }
+  .phone #stage header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .phone #stage header > .stat {
+    max-width: 21vw;
+    font-size: 16px;
+  }
+  .phone #stage header > .row {
+    gap: 5px;
+  }
+  .phone #stage #ui header .rack {
+    flex: auto;
+    min-width: 0;
+  }
+  .phone #stage #ui.inAir {
+    --rail: clamp(132px, 21vw, 255px);
+    grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
+    grid-template-rows: var(--bar) 49px minmax(0, 1fr) 78px;
+    grid-template-areas: 'head head head' 'brief board cards' 'advice board cards' 'bar board cards';
+  }
+  .phone #brief {
+    flex-direction: column;
+    justify-content: center;
+    font: 16px/1.12 Cond;
+    padding: 2px;
+  }
+  .phone #stage #ui.inAir #guide {
+    flex-direction: column;
+    padding: 7px 8px;
+    gap: 5px;
+    border: 0;
+  }
+  .phone #guide .advice {
+    font: clamp(13px, 3.8vh, 18px)/1.19 Body;
+    align-self: stretch;
+  }
+  .phone #guide .advice > button {
+    font-size: 17px;
+  }
+  .phone #guide .actions {
+    flex-direction: row;
+    max-height: 44px;
+  }
+  .phone #stage #guide .actions button[data-a='cancel'] {
+    flex: 0 0 35px;
+    padding: 0;
+  }
+  .phone #stage #guide .actions:has([data-a='reverse']) {
+    height: 77px;
+    max-height: none;
+    width: auto;
+  }
+  .phone #ui.inAir #hand {
+    overflow-x: hidden;
+    overflow-y: auto;
+    flex-direction: column;
+    padding: 7px;
+    gap: 6px;
+    scroll-snap-type: y proximity;
+    background: #041f25ed;
+  }
+  .phone #stage #ui #hand .card {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    grid-template-rows: 100%;
+    min-height: 42px;
+    flex: 1;
+    width: 100%;
+    height: auto;
+    align-items: center;
+  }
+  .phone #stage #ui #hand.swipe .card {
+    flex: 0 0 20%;
+  }
+  .phone #stage #ui #hand .card .art {
+    grid-area: 1/1;
+    height: 100%;
+    border: 0;
+  }
+  .phone #stage #ui #hand .card .title {
+    grid-area: 1/2;
+    font-size: clamp(14px, 2vw, 20px) !important;
+    height: 100%;
+    padding: 2px 4px;
+  }
+  .phone #stage #ui #hand .card .cost {
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+  }
+  .phone #controlBar {
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 2px 6px 6px;
+  }
+  .phone #ui #controlBar #piles {
+    order: 3;
+    width: 100%;
+    height: 30px;
+  }
+  .phone #stage #ui #piles button {
+    height: 100%;
+    flex: 1;
+    font-size: 14px;
+    padding: 0 2px;
+  }
+  .phone #ui #controlBar #end,
+  .phone #ui #controlBar #energy {
+    height: 35px;
+    font-size: 18px;
+  }
+  .phone #ui #controlBar #energy svg {
+    width: 16px;
+  }
+  .phone #stage #ui #end button {
+    min-width: 0;
+    font-size: 17px;
+    padding: 4px 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 342px) {
+  .phone #stage #ui.inAir {
+    grid-template-rows: var(--bar) 41px minmax(0, 1fr) 45px;
+  }
+  .phone #stage #ui #controlBar #piles {
+    display: none;
+  }
+  .phone #stage #ui.inAir #guide {
+    padding: 4px 6px;
+  }
+}
+.phone #touchSheet {
+  margin: auto;
+  width: min(92vw, 480px);
+  max-width: 96vw;
+  max-height: 82dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  border: 1px solid var(--gold);
+  color: var(--cream);
+  background: linear-gradient(145deg, #133a3d, #041a20);
+  border-radius: 15px;
+  font: 16px/1.36 Body;
+}
+.phone #touchSheet::backdrop {
+  background: #00191dbd;
+  backdrop-filter: blur(3px);
+}
+.phone #touchSheet .done {
+  float: right;
+  position: sticky;
+  top: 0;
+  color: var(--mint);
+  margin: 0 0 6px 9px;
+}
+.phone #touchSheet :is(h2, h3) {
+  font: 26px Cond;
+  color: var(--gold);
+  margin: 6px 0;
+}
+.phone #touchSheet :is(b, strong) {
+  font: 18px Cond;
+  color: var(--mint);
+}
+.phone #touchSheet p {
+  font: 16px/1.28 Body;
+  margin: 8px 0;
+}
+.phone #touchSheet .btn {
+  margin: 7px 6px 4px 0;
+}
+.phone #touchSheet small {
+  font: 16px Cond;
+}
+.phone #touchSheet section {
+  margin: 12px 0;
+}
+.phone #touchSheet .art {
+  width: 65px;
+  height: 65px;
+}
+.phone #stage #toast {
+  max-width: 94%;
+  text-align: center;
+  padding: 6px 13px;
+  top: 17%;
+  height: fit-content;
+  font: 18px Cond;
+  white-space: normal;
+  pointer-events: none;
+}
+.phone #ui .payback {
+  left: 50%;
+  top: calc(var(--bar) + 2px);
+  bottom: auto;
+  max-width: 93%;
+  white-space: normal;
+  font-size: 14px;
+  padding: 6px 12px;
+  pointer-events: none;
+}
+.phone #phase:not(:empty) {
+  display: flex;
+  position: absolute;
+  left: var(--guide-x);
+  top: var(--guide-y);
+  width: var(--guide-w);
+  height: var(--guide-h);
+  flex-direction: row;
+  background: #082929;
+  pointer-events: auto;
+  gap: 4px;
+  padding: 4px;
+}
+.phone #stage #ticker {
+  flex: 1;
+  min-width: 0;
+  position: static;
+  transform: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  font: 14px Body;
+}
+.phone #stage .phaseTop {
+  font: 14px Cond;
+  gap: 6px;
+}
+.phone #stage .phaseMain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 0;
+  margin-top: 4px;
+}
+.phone #stage #emblem,
+.phone #stage #skipFire small {
+  display: none;
+}
+.phone #stage #change,
+.phone #stage #eventName {
+  font: 18px Cond;
+}
+.phone #stage #eventText {
+  font: 13px/1.1 Body;
+}
+.phone #stage #skipFire {
+  position: static;
+  transform: none;
+  align-self: center;
+  min-height: 32px;
+  font-size: 16px;
+  padding: 4px 8px;
+  margin: 0;
+}
+@media (orientation: landscape) {
+  .phone #stage #phase {
+    flex-direction: column;
+  }
+  .phone #stage .phaseMain {
+    display: block;
+  }
+  .phone #stage #change {
+    min-width: 0;
+  }
+}
+.phone #ui #piles .back {
+  margin: 0;
+}
+.phone #ui #controlBar #energy:before {
+  display: none;
+}
+.phone #ui #controlBar #energy svg {
+  display: block;
+}
+.phone #ui #controlBar #energy:after {
+  display: none;
+}
+.phone #ui #controlBar #end {
+  display: flex;
+  align-items: center;
+}
+.phone #stage #controlBar #piles {
+  margin: 0;
+}
+.phone #stage #ui #controlBar #piles .btn {
+  margin: 0;
+}
+.phone #ui #hand .card .title {
+  line-height: 0.98 !important;
+}
+.phone #stage #ui #hand .card .title {
+  border-radius: 4px;
+}
+.phone #stage #ui #hand .card {
+  scroll-snap-align: center;
+}
+.phone #ui #hand .card .art {
+  background-size: 400% 400%;
+}
+.phone #stage .cue {
+  outline-offset: 0;
+  outline-width: 2px;
+}
+.phone #ui #guide .advice .liveFigure {
+  color: #051e21;
+  background: #79fadc;
+}
+.phone #stage #ui #guide .advice .adviceTitle {
+  white-space: normal;
+}
+.phone #ui #hand .card .cost.discount:after {
+  font: 13px Body;
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+  right: -6px;
+  bottom: -4px;
+}
+.phone #stage #ui #hand .card .cost.discount {
+  background: var(--discount);
+  color: #062929;
+}
+.phone #ui #hand .card .cost {
+  pointer-events: none;
+}
+.phone #stage #controlBar #energy {
+  white-space: nowrap;
+}
+.phone #stage #storageFlag {
+  font: 14px/1.1 Body;
+  max-width: 100%;
+  white-space: normal;
+  pointer-events: none;
+}
+@media (orientation: landscape) {
+  .phone #stage #ui #controlBar #piles {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  .phone #ui #controlBar #energy {
+    font-size: 16px;
+    gap: 1px;
+  }
+  .phone #stage #ui #controlBar #end button {
+    font-size: 16px;
+    padding: 3px 6px;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .phone #ui.inAir #hand .card .desc {
+    display: grid;
+    font: 15px/1.05 Body !important;
+    max-height: 45%;
+  }
+  .phone #ui.inAir #hand {
+    gap: 10px;
+  }
+  .phone #ui #guide .advice {
+    font-size: 17px;
+  }
+  .phone #ui #guide .advice > button {
+    font-size: 21px;
+  }
+  .phone #stage header .stat {
+    font-size: 20px;
+  }
+  .phone #stage header .row .btn[data-a='fleet'] {
+    display: block;
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: landscape) {
+  .phone #stage #ui #hand .card {
+    grid-template-rows: 30% 70%;
+  }
+  .phone #stage #ui #hand .card .art {
+    grid-row: 1/3;
+  }
+  .phone #stage #ui #hand .card .desc {
+    grid-area: 2/2;
+    max-height: 100%;
+    font-size: 13px !important;
+  }
+}
+/* The flight desk uses the real aircraft buttons and configuration fields. */
+.phone #modal:not(:empty) {
+  background: #011318c9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.phone #modal .dispatch {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  padding: 0 clamp(10px, 3vw, 30px);
+  gap: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  justify-content: flex-start;
+}
+.phone #modal .dispatch > * {
+  flex: none;
+  min-width: 0;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.phone #modal .hangarTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 12px 0 0;
+}
+.phone #modal .hangarTop h1 {
+  font-size: clamp(26px, 6.5vw, 39px);
+}
+.phone .flightTitle {
+  display: none;
+}
+.phone #modal .hangarTop .row {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 7px;
+}
+.phone #modal .flightSeed {
+  font-size: 15px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.phone #stage #modal input:not([type='range']),
+.phone #stage #modal select {
+  font-size: 17px;
+  max-width: 100%;
+  height: 39px;
+  min-width: 0;
+  padding: 4px 7px;
+  border-width: 1px;
+  letter-spacing: 0;
+}
+.phone #stage #modal #hullSeed {
+  width: 83px;
+  margin: 0;
+}
+.phone #stage #modal #difficulty {
+  width: 102px;
+}
+.phone #stage #modal .hangarTop .btn {
+  font-size: 17px;
+  padding-inline: 9px;
+}
+.phone #stage #modal .runway {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  gap: 10px;
+  padding: 2px 1px;
+}
+.phone #stage .hull {
+  transform: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 12px;
+  align-items: stretch;
+  animation: none;
+  opacity: 1;
+  translate: none;
+  gap: 0;
+}
+.phone #stage .hull .portrait {
+  height: clamp(84px, 15vh, 176px);
+  width: auto;
+  aspect-ratio: auto;
+  background-size: 200% 245%;
+  flex: none;
+  transform: none;
+}
+.phone #stage .hullInfo {
+  padding: 9px 8px 6px;
+  margin-top: -19px;
+  background: linear-gradient(transparent, #08282dfc 20px);
+}
+.phone #stage .hullInfo h2 {
+  font-size: 27px;
+  letter-spacing: 0.2px;
+}
+.phone #stage .hullInfo small {
+  display: none;
+}
+.phone #stage .hullTrait {
+  font: 16px/1 Cond;
+  margin-top: 2px;
+}
+.phone #stage .hullInfo p {
+  font: 14px/1.13 Body;
+  margin: 4px 0 2px;
+}
+.phone #stage .hullNo {
+  top: 5px;
+  left: 6px;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 0;
+  gap: 0;
+}
+.phone #stage .insignia {
+  width: 19px;
+  height: 19px;
+}
+.phone #stage .hullFoot {
+  padding: 5px 7px;
+  gap: 3px;
+  font: 14px Cond;
+  letter-spacing: 0;
+}
+.phone #stage .hullFoot span {
+  font: 12px Cond;
+}
+.phone #stage #modal .readyline {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: stretch;
+  padding: 8px 5px 10px;
+  border-radius: 9px;
+  background: #06252a;
+  border-width: 1px;
+  margin-top: auto;
+}
+.phone #stage #modal .readyline .row {
+  justify-content: center;
+  gap: 6px;
+}
+.phone #stage #modal .readyline .row button {
+  padding: 6px 8px;
+  font: clamp(14px, 4.2vw, 20px) Cond;
+  min-width: 0;
+  min-height: 42px;
+  white-space: normal;
+}
+.phone #stage #modal .readyline .launch {
+  flex: 1;
+  background: var(--accent);
+  color: #042329;
+  max-width: 310px;
+}
+.phone #stage #modal .flightHelp {
+  gap: 6px;
+  padding: 0 4px;
+}
+.phone #stage #modal .flightHelp b,
+.phone #stage #modal .flightHelp svg {
+  display: none;
+}
+.phone #stage #modal .flightHelp p {
+  font: 14px/1.16 Body;
+  margin: 0;
+}
+.phone #stage #modal :is(.inventory, .tunePanel) {
+  display: block;
+  max-height: none;
+  overflow: visible;
+  position: relative;
+  padding: 11px;
+  height: auto;
+}
+.phone #stage #modal .manifest,
+.phone #stage #modal .sampleCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.phone #stage #modal .manifest > div {
+  padding: 4px;
+  gap: 4px;
+}
+.phone #stage #modal .manifest :is(b, i, small) {
+  font-size: 14px;
+  line-height: 1.08;
+}
+.phone #stage #modal .inventory .blueprints {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 12px;
+  justify-items: center;
+}
+.phone #stage #modal .tunePanel :is(.rigOption, .flagOption) {
+  display: flex;
+  gap: 8px;
+  white-space: normal;
+  align-items: center;
+  padding: 7px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  font: 15px/1.2 Body;
+  text-transform: none;
+}
+.phone #stage #modal .tunePanel :is(.rigOption, .flagOption) :is(span, p) {
+  font: 14px/1.12 Body;
+}
+.phone #stage #modal .tunePanel :is(.art, .portrait) {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.phone #stage #modal .tunePanel > div {
+  width: 100%;
+  padding: 6px 0;
+  max-height: none;
+  overflow: visible;
+}
+.phone #stage #modal .tunePanel .flagOption b {
+  font: 16px Cond;
+  min-width: 70px;
+}
+@media (min-width: 670px) and (orientation: landscape) {
+  .phone #stage #modal .runway {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .phone #stage #modal .hull .portrait {
+    height: clamp(75px, 26vh, 145px);
+  }
+  .phone #stage #modal .readyline {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px;
+  }
+  .phone #stage #modal .readyline .row {
+    flex-shrink: 0;
+  }
+  .phone #stage #modal .readyline .row button {
+    font-size: 17px;
+  }
+  .phone #modal .hangarTop h1 {
+    font-size: 29px;
+  }
+}
+@media (max-height: 505px) {
+  .phone #stage #modal .dispatch {
+    gap: 5px;
+    padding: 0 9px;
+  }
+  .phone #stage #modal .hangarTop {
+    padding-top: 6px;
+  }
+  .phone #stage #modal .flightHelp {
+    display: none;
+  }
+  .phone #stage #modal .readyline .row {
+    width: 100%;
+  }
+  .phone #stage #modal .readyline {
+    padding: 5px 4px;
+  }
+  .phone #stage #modal .hullInfo {
+    margin-top: -17px;
+    padding: 6px;
+  }
+  .phone #stage #modal .hullInfo h2 {
+    font-size: 24px;
+  }
+  .phone #stage #modal .hullInfo p {
+    font-size: 13px;
+  }
+  .phone #stage #modal .hullFoot {
+    padding-block: 2px;
+  }
+}
+/* Stops and dialogs */
+.phone #stage :is(.dialog, .side, .landfall, .right, .tunePanel, .inventory) :is(h1, h2, h3) {
+  font: 26px/1.03 Cond;
+  letter-spacing: 0;
+  margin: 6px 0;
+}
+.phone #stage :is(.dialog, .side, .landfall, .right, .tunePanel, .inventory) h1 {
+  font-size: 33px;
+}
+.phone #stage :is(.dialog, .side, .landfall, .right, .tunePanel, .inventory) h3 {
+  font-size: 21px;
+}
+.phone #stage :is(.dialog, .side, .landfall, .right, .tunePanel, .inventory) :is(p, .small) {
+  font: 15px/1.22 Body;
+  margin: 6px 0;
+  letter-spacing: 0;
+}
+.phone #stage .dialog :is(b, strong) {
+  font: 18px/1.1 Cond;
+}
+.phone #stage :is(.dialog, .side, .right, .landfall, .inventory) .row {
+  flex-wrap: wrap;
+  gap: 9px !important;
+  max-width: 100%;
+  margin: 4px 0 !important;
+}
+.phone #stage .stack {
+  gap: 9px;
+}
+.phone #stage .veil {
+  position: absolute;
+  inset: var(--bar) 0 0;
+  height: auto;
+  width: 100%;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.phone #stage #modal .veil {
+  inset: 0;
+}
+.phone #stage #modal:not(:has(.dispatch, .veil)) {
+  padding: 10px;
+}
+.phone #stage .dialog,
+.phone #stage .side {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 100% !important;
+  min-width: 0;
+  max-width: 850px;
+  height: auto;
+  max-height: 100%;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border-width: 1px;
+  border-radius: 13px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 16px;
+}
+.phone #stage .dialog > .close {
+  position: sticky;
+  float: right;
+  margin: -5px -4px 0 0;
+  inset: 0 0 auto auto;
+  z-index: 9;
+  box-shadow: 0 1px 6px #021c20aa;
+}
+.phone #stage #modal .dialog:has(> .close) {
+  display: block;
+}
+.phone #stage .dialog .stack {
+  min-width: 0;
+}
+.phone #stage .dialog .rowbtn,
+.phone #stage .side .rowbtn {
+  padding: 7px;
+  width: 100%;
+  gap: 8px;
+  min-width: 0;
+  height: auto;
+  font: 15px/1.16 Body;
+  text-transform: none;
+  white-space: normal;
+}
+.phone #stage .rowbtn .art,
+.phone #stage .dialog .row > .art {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 7px;
+}
+.phone #stage :is(.partsBook, .bay, .atlasRows, .manifest, .crewRows) {
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 8px;
+}
+.phone #stage .dialog :is(.grid, .partsBook, .bay, .pages, .album) {
+  max-height: none;
+  overflow: visible;
+  width: 100%;
+  padding: 0;
+  height: auto;
+}
+.phone #stage #modal .grid,
+.phone #stage .dialog .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 12px;
+  justify-items: center;
+  margin: 9px 0;
+}
+.phone #stage :is(.dialog, .inventory) .card {
+  transform: none;
+  flex: none;
+  width: clamp(133px, 37vw, 183px);
+  max-width: 100%;
+  height: 226px;
+  min-width: 0;
+  padding: 3px;
+  text-align: center;
+  border-radius: 12px;
+  transition: none;
+}
+.phone #stage :is(.dialog, .inventory) .card .title {
+  padding: 1px 3px;
+  height: 32px;
+  white-space: normal;
+  justify-content: center;
+  font: 17px/1 Cond !important;
+  letter-spacing: 0;
+}
+.phone #stage :is(.dialog, .inventory) .card .cost {
+  width: 29px;
+  height: 29px;
+  top: 37px;
+  left: 5px;
+  font: 20px Cond;
+  border-width: 1px;
+}
+.phone #stage :is(.dialog, .inventory) .card .desc {
+  height: 85px;
+  flex: none;
+  padding: 2px 3px;
+  font: 15px/1.04 Body !important;
+}
+.phone #stage :is(.dialog, .inventory) .stripe {
+  font: 13px Cond;
+  height: auto;
+  padding: 2px 5px;
+  letter-spacing: 0;
+}
+.phone #stage .side {
+  max-width: 560px;
+  max-height: calc(100% - var(--bar) - 20px);
+  top: 0;
+  margin: 10px auto;
+  width: 94% !important;
+}
+.phone #stage .dialog .row:has(.card) {
+  gap: 12px !important;
+}
+.phone #stage .draft .row:has(.card),
+.phone #stage .bazaar .row:has(.card) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px !important;
+}
+.phone #stage .bazaar .row:has(.card) > .stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.phone #stage .dialog .shopHead {
+  display: block;
+}
+.phone #stage .dialog .shopHead > span {
+  font: 19px Cond;
+}
+.phone #stage .dialog .partChoice {
+  padding: 8px;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.phone #stage .dialog .partChoice > .art {
+  width: 63px;
+  height: 63px;
+  flex: none;
+}
+.phone #stage .dialog .partChoice .partBody {
+  padding: 0;
+}
+.phone #stage .dialog .partChoice > b {
+  display: none;
+}
+.phone #stage .dialog .signalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+}
+.phone #stage .signalBody .decision {
+  width: 100%;
+  text-align: center;
+}
+.phone #stage .signalBody .offers {
+  order: -1;
+  max-width: 100%;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.phone #stage .dialog .signalBody .postcard {
+  width: 100%;
+  max-width: 370px;
+}
+.phone #stage .dialog .signalBody .postcard > .art {
+  height: 130px;
+}
+.phone #stage .dialog .signalBody.withOffer .postcard {
+  display: none;
+}
+.phone #stage .dialog .signalBody .speech {
+  font:
+    italic 16px/1.2 Georgia,
+    serif;
+}
+.phone #stage .dialog .signalBody .stack {
+  margin-top: 10px;
+}
+.phone #stage .dialog .signalBody .offerMount {
+  max-width: 100%;
+}
+.phone #stage .swapView {
+  display: block;
+}
+.phone #stage .swapView > .offerMount {
+  position: static;
+}
+.phone #stage .dialog .mixing {
+  grid-template-columns: 100%;
+  gap: 10px;
+  margin: 8px 0;
+}
+.phone #stage .dialog .mixing label {
+  width: 100%;
+  max-width: 100%;
+  padding: 6px;
+  gap: 6px;
+  font: 18px Cond;
+  grid-template-columns: 65px 1fr 31px;
+}
+.phone #stage .dialog .mixing input {
+  min-width: 0;
+  width: 100%;
+}
+.phone #stage .dialog .mixing output {
+  font-size: 17px;
+}
+.phone #stage .dialog :is(.daily, .logRow, .fleetHero, .recordHead) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  width: 100%;
+  height: auto;
+  padding: 7px;
+  font: 15px/1.25 Body;
+}
+.phone #stage .dialog .logRow span {
+  font-size: 15px;
+}
+.phone #stage .dialog .daily .portrait,
+.phone #stage .dialog .fleetHero .portrait {
+  width: 100px;
+  height: 100px;
+}
+.phone #stage .dialog .daily > div:first-child {
+  width: 100px;
+}
+.phone #stage .dialog nav.row {
+  padding: 3px;
+  gap: 3px !important;
+}
+@media (max-width: 610px) {
+  .phone #stage .dialog:is(.draft, .bazaar) .row:has(.card) {
+    display: flex;
+    flex-direction: column;
+  }
+  .phone #stage .dialog:is(.draft, .bazaar) .row:has(.card) > .stack {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+  }
+  .phone #stage .dialog:is(.draft, .bazaar) .card {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    grid-template-rows: 32px 1fr;
+    height: 110px;
+    width: 100%;
+    padding: 2px;
+  }
+  .phone #stage .dialog.bazaar .card {
+    width: calc(100% - 77px);
+    height: 130px;
+  }
+  .phone #stage .dialog:is(.draft, .bazaar) .card .title {
+    grid-area: 1/2;
+  }
+  .phone #stage .dialog:is(.draft, .bazaar) .card .art {
+    grid-area: 1/1/3;
+    height: 100%;
+  }
+  .phone #stage .dialog:is(.draft, .bazaar) .card .cost {
+    top: 5px;
+  }
+  .phone #stage .dialog:is(.draft, .bazaar) .card .desc {
+    grid-area: 2/2;
+    height: 100%;
+    padding: 3px 6px;
+    font: 16px/1.08 Body !important;
+  }
+  .phone #stage .dialog.bazaar .card .desc {
+    font-size: 14px !important;
+  }
+  .phone #stage .dialog.bazaar .card .stripe {
+    display: none;
+  }
+}
+.phone #ui[data-stop='map'] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 12px;
+  gap: 10px;
+}
+.phone #stage #ui[data-stop='map'] header {
+  position: sticky;
+  top: 0;
+  flex: none;
+  z-index: 31;
+}
+.phone #stage #ui[data-stop='map'] .panel:is(.right, .landfall) {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  height: max-content;
+  width: min(95%, 660px) !important;
+  max-width: none;
+  transform: none;
+  flex: none;
+  padding: 11px 15px;
+}
+.phone #ui .mapWindow {
+  width: 100%;
+  height: min(57vw, 310px);
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.phone .touchRoute {
+  position: absolute;
+  width: 1600px;
+  height: 900px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.3);
+  transform-origin: center;
+}
+.phone .touchRoute .node span {
+  font-size: 32px;
+}
+.phone #ui .right .scout {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  margin-top: 6px;
+}
+.phone #ui .right .scout b {
+  font: 19px Cond;
+}
+.phone #ui .right .scout .small {
+  font: 15px/1.1 Body;
+  margin-bottom: 0;
+}
+.phone #ui .right .btn {
+  margin: 6px 4px 0;
+}
+.phone #ui .landfall .jobFace,
+.phone #ui .landfall .radioLine {
+  display: none;
+}
+.phone #stage .homeward {
+  padding: 6vh 7vw 3vh;
+  background: linear-gradient(#06272a99, #041a20f7);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: auto;
+}
+.phone #stage .homeward .service,
+.phone #stage .homeward footer,
+.phone #stage #roll {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  font-size: 17px;
+  gap: 6px;
+  text-align: left;
+  transform: none;
+}
+.phone #stage .homeward footer,
+.phone #stage .homeward .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.phone #stage #roll article {
+  position: static;
+  width: 100%;
+  height: auto;
+}
+.phone #stage #roll article h1 {
+  font-size: clamp(40px, 9vw, 80px);
+  letter-spacing: 0;
+}
+.phone #stage #roll article h3 {
+  font-size: 22px;
+}
+.phone #stage #roll article :is(div, span) {
+  font-size: 16px;
+  line-height: 1.2;
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  .phone #stage #ui[data-stop='map'] {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-rows: var(--bar) max-content max-content;
+    align-items: start;
+  }
+  .phone #stage #ui[data-stop='map'] header {
+    grid-column: 1/-1;
+  }
+  .phone #ui .mapWindow {
+    height: calc(100dvh - var(--bar) - 18px);
+    grid-column: 1;
+    grid-row: 2/4;
+    position: sticky;
+    top: calc(var(--bar) + 8px);
+  }
+  .phone #stage #ui[data-stop='map'] .panel:is(.right, .landfall) {
+    grid-column: 2;
+  }
+}
+
+.phone #ui .right .scout .small {
+  text-transform: none;
+  font-family: Body;
+}
+.phone #ui .landfall .omen {
+  max-width: 100%;
+  height: auto;
+}
+.phone #touchSheet > svg {
+  display: block;
+  max-height: 39dvh;
+}
+.phone #stage #ui.inAir #hand:not(.swipe) {
+  justify-content: center;
+}
+@media (orientation: portrait) {
+  .phone #stage #ui.inAir #hand .card {
+    max-width: 28%;
+  }
+}
+@media (orientation: landscape) {
+  .phone #stage #ui.inAir #hand .card {
+    max-height: 140px;
+  }
+  .phone #stage #ui.inAir #hand:not(.swipe) {
+    justify-content: safe center;
+  }
+}
+
+@media (max-width: 365px) {
+  .phone #stage #ui #controlBar #piles button {
+    padding: 2px 4px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .phone #stage #ui #controlBar #end button {
+    min-width: 76px;
+    padding: 2px 5px;
+    font-size: 18px;
+  }
+  .phone #stage #ui #controlBar {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+}
+.phone #stage #controlBar #piles button {
+  white-space: nowrap;
+}
+.phone #isleWindow {
+  background: linear-gradient(transparent 82%, #05232a);
 }

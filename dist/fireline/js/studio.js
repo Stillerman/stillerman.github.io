@@ -112,6 +112,7 @@ function studioAction(a, i) {
   return false
 }
 function fitGuide() {
+  if (pocket.matches) return
   const el = $('guide'),
     side = document.querySelector('.cockpit')
   if (!el || !side) return

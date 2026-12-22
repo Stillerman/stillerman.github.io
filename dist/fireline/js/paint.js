@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id)
 const canvas = $('scene'),
   ctx = canvas.getContext('2d'),
-  D = Math.min(1.5, devicePixelRatio || 1)
+  D = Math.min(matchMedia('(pointer:coarse)').matches ? 1 : 1.5, devicePixelRatio || 1)
 canvas.width = 1600 * D
 canvas.height = 900 * D
 ctx.scale(D, D)
@@ -155,6 +155,10 @@ let badgeTile = -1,
   badgeIntent
 function badge(x, y, text, fill = ink, color = cream, w = 47, h = 27) {
   if (film) return
+  if (pocket.matches) {
+    w *= 1.12
+    h *= 1.17
+  }
   if (badgeTile >= 0) marker(badgeTile, text, x, y, w, h, badgeIntent)
   ctx.beginPath()
   ctx.roundRect(x - w / 2, y - h / 2, w, h, 10)
@@ -163,7 +167,7 @@ function badge(x, y, text, fill = ink, color = cream, w = 47, h = 27) {
   ctx.strokeStyle = color
   ctx.lineWidth = 1.6
   ctx.stroke()
-  label(text, x, y - 1, 21, color)
+  label(text, x, y - 1, pocket.matches ? 25 : 21, color)
 }
 function paintIntents(b, after, t) {
   for (let x of b.intents) if (x.type === 'strike' && active(after, x)) arc(x.i, x.link, t)
@@ -199,8 +203,16 @@ function paintIntents(b, after, t) {
       let v = b.intents.find((v) => v.i === i),
         changed = n !== b.fire[i]
       marker(i, 'tile', x, y - 5, 44, 44)
-      oval(x, y - 5, 23, 23, ink, changed ? mint : ice ? '#90fbff' : gold, 3)
-      label(b.fire[i], x, y - 7, 33, cream)
+      oval(
+        x,
+        y - 5,
+        pocket.matches ? 26 : 23,
+        pocket.matches ? 26 : 23,
+        ink,
+        changed ? mint : ice ? '#90fbff' : gold,
+        3,
+      )
+      label(b.fire[i], x, y - 7, pocket.matches ? 39 : 33, cream)
       if (n && b.intents.some((q) => q.i === i && q.type === 'feed'))
         badge(x, y - 38, 'CORE', '#531835', '#ffdc84', 57, 23)
       if (b.oil.includes(i)) badge(x - 42, y - 12, 'OIL', '#59112d', '#ffcc99', 42, 24)
@@ -228,9 +240,10 @@ let frameTime = 0
 function drawScene(now) {
   requestAnimationFrame(drawScene)
   if (!s || modal || document.hidden) return
-  if (!anim && !fireTurn && now - frameTime < (reduced.matches ? 65 : mixSettings.economy ? 32 : 12)) return
+  if (!anim && !fireTurn && now - frameTime < (reduced.matches ? 65 : mixSettings.economy ? 32 : 12))
+    return
   frameTime = now
-  if(curtain?.run===s)return stepCredits(now)
+  if (curtain?.run === s) return stepCredits(now)
   if (s.screen !== 'battle') return airfieldLight(now)
   if (sceneBoard !== s.b) prepareForest(s.b)
   if (fireTurn) tickFireTurn(now)
@@ -311,8 +324,16 @@ function drawScene(now) {
     for (let n of aims(s, b.hand[selected])) {
       let [x, y, a] = port(n)
       marker(n, 'port', x, y, 44, 44)
-      oval(x, y, 21, 21, n === target ? mint : ink, n === target ? cream : mint, 2.5)
-      chevron(x, y, a, 1.3, n === target ? ink : mint)
+      oval(
+        x,
+        y,
+        pocket.matches ? 29 : 21,
+        pocket.matches ? 29 : 21,
+        n === target ? mint : ink,
+        n === target ? cream : mint,
+        2.5,
+      )
+      chevron(x, y, a, pocket.matches ? 1.65 : 1.3, n === target ? ink : mint)
     }
   if (!film && training && !busy) lessonMarker(t)
   if (!busy && !film) inspectGrid(b, after)

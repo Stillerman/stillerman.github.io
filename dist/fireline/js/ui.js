@@ -12,6 +12,7 @@ let s,
   toastTimer,
   audioCtx
 function resize() {
+  if (mobileResize()) return
   let m = Math.min(innerWidth / 1600, innerHeight / 900)
   $('stage').style.transform =
     'translate(' +
@@ -68,7 +69,8 @@ function toast(t) {
 const pad = (n) => String(n).padStart(2, '0')
 const esc = (t) => String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const icons = {
-  camera: '<path d="M3 8h6l3-4h8l3 4h6v19H3Z M23 17a7 7 0 1 1-14 0a7 7 0 1 1 14 0" fill-rule="evenodd"/>',
+  camera:
+    '<path d="M3 8h6l3-4h8l3 4h6v19H3Z M23 17a7 7 0 1 1-14 0a7 7 0 1 1 14 0" fill-rule="evenodd"/>',
   trees:
     '<path d="M30 2 18 21h5L13 33l17-5 18 5-10-12h5ZM12 12 4 25h3L0 35l14-4 4-6h-3l2-4Zm36 0-6 10 4 4 5 6 9 2-7-9h4ZM2 41l28-10 28 10-28-5Z"/>',
   bolt: '<path d="M18 0 5 19h9l-4 15 17-22H17L25 0Z"/>',
@@ -105,7 +107,9 @@ function card(c, a = '', css = '', hand = false) {
   const stripe = family(c)
   const own = exclusive(c)
   const hazard =
-    risk(c) && !hand && (a.startsWith('take ') || a.startsWith('buy ') || (!modal && s.screen === 'market'))
+    risk(c) &&
+    !hand &&
+    (a.startsWith('take ') || a.startsWith('buy ') || (!modal && s.screen === 'market'))
   const tag = hand
     ? copies > 1
       ? '<span class="stripe loaded">×' + copies + ' attack</span>'
@@ -202,7 +206,8 @@ function eventText(e) {
   if (e.kind === 'rail') return 'Supply · +1 energy & draw ' + e.received
   if (e.kind === 'lake') return 'Lake +2 → power ' + e.power
   if (e.kind === 'save') return 'Rescue at ' + e.power
-  if (e.kind === 'miss') return e.blocked ? 'Miss · fire left behind' : 'Pickup needs 3 · have ' + e.power
+  if (e.kind === 'miss')
+    return e.blocked ? 'Miss · fire left behind' : 'Pickup needs 3 · have ' + e.power
   if (e.kind === 'spill') return 'Oil spill · new level ' + e.n + ' fire'
 }
 function forecastPanel(b, f, project) {
@@ -306,6 +311,10 @@ function renderBattle() {
   )
 }
 function updateGuide() {
+  guideContent()
+  if (pocket.matches && $('guide')) touchGuide()
+}
+function guideContent() {
   invalidateTips()
   showAimedHit()
   preview = null
@@ -407,9 +416,15 @@ function updateGuide() {
       if (!won && !f.replay && unique.length < 3 && result.signals.length < 3)
         html +=
           '<div class="small">' +
-          (b.mission === 'watch' ? (f.breach ? 'Tower at risk at turn end' : 'Links safe') : pressure(f)) +
+          (b.mission === 'watch'
+            ? f.breach
+              ? 'Tower at risk at turn end'
+              : 'Links safe'
+            : pressure(f)) +
           '</div>'
-      let drawn = copy.b.hand.slice(['escape', 'carousel', 'dump'].includes(key(c)) ? 0 : b.hand.length - 1)
+      let drawn = copy.b.hand.slice(
+        ['escape', 'carousel', 'dump'].includes(key(c)) ? 0 : b.hand.length - 1,
+      )
       html +=
         '<div class="small">' +
         copy.b.energy +
@@ -438,7 +453,8 @@ function updateGuide() {
   fitGuide()
   let intel = document.querySelector('.intel')
   intel.style.display = ''
-  if (!intel.hidden && intel.offsetHeight + intel.offsetTop + 6 > el.offsetTop) intel.style.display = 'none'
+  if (!intel.hidden && intel.offsetHeight + intel.offsetTop + 6 > el.offsetTop)
+    intel.style.display = 'none'
 }
 function select(i) {
   let c = s.b.hand[i]
@@ -463,7 +479,13 @@ function aimAt(x, y) {
     type = info(c).aim
   if (type === 'self') return
   let a
-  if (type === 'line') {
+  if (pocket.matches) {
+    a = touchAim(x, y, c)
+    if (a == null) {
+      toast(type === 'line' ? 'Tap a lit arrow' : 'Tap a fire')
+      return
+    }
+  } else if (type === 'line') {
     let near = aims(s, c).find((n) => {
       let [u, v] = port(n)
       return Math.hypot(u - x, v - y) < 33
@@ -480,7 +502,7 @@ function aimAt(x, y) {
     })
     if (a == null) return
   }
-  if (a === target && !hoverAim) {
+  if (a === target && !hoverAim && !pocket.matches) {
     commit()
     return
   }
@@ -494,6 +516,7 @@ let aimLocked = false,
   hoverAim = false
 document.addEventListener('pointermove', (e) => {
   if (
+    pocket.matches ||
     film ||
     aimLocked ||
     busy ||
@@ -767,21 +790,21 @@ function show(id) {
     b = s.b
   switch (id) {
     case 'menu':
-      content = `<div class="center stack"><h1>Fireline V14</h1><strong>${regions[regionFor(s.stage)]} · ${warning ? 'Storage unavailable' : 'Autosaved'}</strong><p>Seed ${esc(s.seed)}${s.rig ? ' · ' + RELICS[rigName(s.airframe)][0] : ''}</p>${flagText(s)}${btn('Resume', 'close', 'primary good')}${btn('Sound & display', 'mix')}${training ? '' : btn('Flight log · Daily · Colors', 'log')}${btn('Field guide', 'help')}${btn(training ? 'Restart flight school' : 'Replay flight school', 'school')}${training ? btn(parked ? 'Resume campaign' : 'Skip tutorial', 'campaign') : btn('Home', 'title') + btn('New game', 'restart')}<a class="btn" href="/">Game channels</a></div>`
+      content = `<div class="center stack"><h1>Fireline V14</h1><strong>${regions[regionFor(s.stage)]} · ${warning ? 'Storage unavailable' : 'Autosaved'}</strong><p>Seed ${esc(s.seed)}${s.rig ? ' · ' + RELICS[rigName(s.airframe)][0] : ''}</p>${flagText(s)}${btn('Resume', 'close', 'primary good')}${pocket.matches ? btn('Deck · ' + s.deck.length, 'deck') + btn('Fleet · ' + s.gear.length, 'fleet') + (training ? btn(parked ? 'Back to run' : 'Skip tutorial', 'campaign') : '') : ''}${btn('Sound & display', 'mix')}${training ? '' : btn('Flight log · Daily · Colors', 'log')}${btn('Field guide', 'help')}${btn(training ? 'Restart flight school' : 'Replay flight school', 'school')}${training ? btn(parked ? 'Resume campaign' : 'Skip tutorial', 'campaign') : btn('Home', 'title') + btn('New game', 'restart')}<a class="btn" href="/">Game channels</a></div>`
       break
     case 'restart':
       content = `<div class="center stack"><h2>Replace this run?</h2><p>Leave blank for a fresh route.</p><input id="seed" placeholder="Optional seed" maxlength="36">${btn('Start new run', 'new', 'primary')}${btn('Cancel', 'close')}</div>`
       break
     case 'help':
       content = `<div style="max-width:830px"><h2>Field guide</h2>
-  <p>Hover or focus the top strip. Mint predicts a trigger, ? depends on aim and gold shows what fired. Click to pin the sequence. Esc closes it. C toggles cinema.</p>
-  <p>Hover over a tile or badge to read it. During the fire turn, press Space or choose Skip to finish immediately.</p><p>Read the mission at left. Airlift both crews or clear the island for road evacuation. During tower watch, survive the listed waves. Elsewhere clear all fires. Health carries between stops.</p>
+  <p>${pocket.matches ? 'Tap any part at the top to see its effects. Tap the log to review the sequence.' : 'Hover or focus the top strip. Click to pin the sequence. Esc closes it. C toggles cinema.'} Mint predicts a trigger, ? depends on aim and gold shows what fired.</p>
+  <p>${pocket.matches ? 'Tap any tile before choosing a card to inspect it. Tap a selected card again for details. Swipe through hands larger than five cards.' : 'Hover over a tile or badge to read it.'} During the fire turn, choose Skip to finish immediately.</p><p>Read the mission ${pocket.matches ? 'by tapping the objective' : 'at left'}. Airlift both crews or clear the island for road evacuation. During tower watch, survive the listed waves. Elsewhere clear all fires. Health carries between stops.</p>
   <p><strong>1 · Pick a card</strong><br>Pay the number in the corner. You refill ${planeOf(s).energy} energy and draw 5 each turn, up to 9 in hand. Check Fleet for part and weather changes. Discards reshuffle when needed. Burn removes a card for this battle only. Powers stay on for this battle. An upgrade or additional copy can improve the effect.</p>
   <p><strong>2 · Aim and preview</strong><br>Tap a fire or a mint edge arrow. A sweep hits fires in order. Power is the number you subtract from each fire. At zero, the fire goes out. Each clear adds 1 power for the rest of a normal sweep. Cross a lake before a fire or crew for +2 power once. Reach a tent with 3 power and a clear approach to rescue its crew. A double or triple means clearing 2 or 3 tiles in one play.</p>
-  <p><strong>3 · Commit</strong><br>Tap Fly pass or the same target again. End turn resolves threats, then refreshes your hand. An orange heart deals half the intensity rounded up. Each blue link costs 3 health. + means growth. An orange arrow spreads fire. Freeze blocks that fire’s intents. Dry winds cost 1 health on turn 7, then 2, then 3 and so on.</p>
+  <p><strong>3 · Commit</strong><br>Tap Fly pass${pocket.matches ? '' : ' or the same target again'}. End turn resolves threats, then refreshes your hand. An orange heart deals half the intensity rounded up. Each blue link costs 3 health. + means growth. An orange arrow spreads fire. Freeze blocks that fire’s intents. Dry winds cost 1 health on turn 7, then 2, then 3 and so on.</p>
   <p><strong>4 · Build a deck</strong><br>Fit a module after the tower and first boss. Stripes suggest combinations. All cards can trigger any module. A reroll always includes an exclusive. Remove up to two cards per market. Open Fleet to review your starting ability, active powers, support plane and modules.</p>
   <p>Hauls spend energy immediately. Win by the stated turn for the part. A cache pays when a sweep clears a fire before crossing it. Black Sky adds 1 health loss per five plays from stop 4, plus 1 on turn three, 2 on turn four and 3 thereafter.</p>
-  <p>Ridges stop sweeps. Fly from the far edge, use High Pass or target a tile. A gulf is empty water. On smoke missions each group of surviving fires costs health even when frozen. Look for the current rate at left.</p>
+  <p>Ridges stop sweeps. Fly from the far edge, use High Pass or target a tile. A gulf is empty water. On smoke missions each group of surviving fires costs health even when frozen. Check the mission for the current rate.</p>
   <p class="mint">1–9 select · R reverse · Enter play · E end turn · Esc cancel</p></div>`
       break
     case 'fleet':
@@ -795,14 +818,20 @@ function show(id) {
         ' / E–' +
         planeOf(s).number +
         '</h2><p>' +
-        (s.rig ? (s.stage ? '' : 'After Pine Sound · ') + RELICS[rigName(s.airframe)][1] : planeOf(s).tip) +
+        (s.rig
+          ? (s.stage ? '' : 'After Pine Sound · ') + RELICS[rigName(s.airframe)][1]
+          : planeOf(s).tip) +
         '</p></div></div><div class="stack bay">' +
         flagText(s) +
         (s.screen === 'battle' && Object.keys(b.powers).length
           ? '<h3>Active this battle</h3>' + powerRows(b)
           : '') +
         (s.screen === 'battle' && b.plays
-          ? '<p><strong>This turn · ' + b.turnDamage + ' fire removed</strong><br>' + b.turnCards + '</p>'
+          ? '<p><strong>This turn · ' +
+            b.turnDamage +
+            ' fire removed</strong><br>' +
+            b.turnCards +
+            '</p>'
           : '') +
         (s.stats.record
           ? '<p class="mint">Best turn · ' + s.stats.record + ' removed at ' + s.stats.story + '</p>'
@@ -901,6 +930,7 @@ function hide() {
   scoreScene()
 }
 function render() {
+  $('stage').dataset.screen = s.screen
   dismissWord()
   closePart()
   potential = null
@@ -931,6 +961,7 @@ function render() {
   ctx.clearRect(0, 0, 1600, 900)
   $('ui').innerHTML = battleNow ? renderBattle() : stops()
   $('ui').classList.toggle('inAir', battleNow)
+  if (pocket.matches) mountTouchUI()
   $('storageFlag').hidden = !warning
   if (battleNow) updateGuide()
   else {
@@ -986,6 +1017,8 @@ function action(a, i) {
       render()
       return
     case 'select':
+      if (pocket.matches && (i === selected || reason(s, s.b.hand[i])))
+        return inspectTouchCard(s.b.hand[i])
       select(i)
       return
     case 'cancel':
@@ -1011,7 +1044,12 @@ function action(a, i) {
     case 'retry':
       $('toast').textContent = ''
       s = sortie(() =>
-        newRun(s.seed, s.red, s.airframe, { black: s.black, daily: s.daily, rig: s.rig, flags: s.flags }),
+        newRun(s.seed, s.red, s.airframe, {
+          black: s.black,
+          daily: s.daily,
+          rig: s.rig,
+          flags: s.flags,
+        }),
       )
       training = parked = null
       break
@@ -1053,6 +1091,7 @@ document.addEventListener('click', (e) => {
     return
   }
   if (s.screen === 'battle' && e.target === $('ui')) {
+    if (pocket.matches) return tapBoard(e)
     let r = $('stage').getBoundingClientRect()
     aimAt(((e.clientX - r.left) * 1600) / r.width, ((e.clientY - r.top) * 900) / r.height)
   }
@@ -1112,7 +1151,9 @@ function randomSeed() {
 try {
   // Copy forward in browsers that share storage between these two local URLs.
   // All subsequent writes go to V14. Never mutate or delete the V13 save.
-  const data = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem('fireline-wild-coast-13'))
+  const data = JSON.parse(
+    localStorage.getItem(saveKey) ?? localStorage.getItem('fireline-wild-coast-13'),
+  )
   if (data?.s) {
     if (data.book) book = data.book
     if (data.mixSettings) Object.assign(mixSettings, data.mixSettings)

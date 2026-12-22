@@ -61,7 +61,12 @@ soundToggle.addEventListener('click', () => {
   showSetting()
   tones(659, 988)
 })
+let touchLaunch = false
+tile.addEventListener('pointerdown', (e) => {
+  touchLaunch = e.pointerType === 'touch'
+})
 tile.addEventListener('click', (e) => {
+  if (touchLaunch || matchMedia('(hover:none), (pointer:coarse), (max-width:740px)').matches) return
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !panel.showModal) return
   e.preventDefault()
   tones(440, 659, 880)

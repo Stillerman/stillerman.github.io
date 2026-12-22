@@ -5,7 +5,7 @@ const handCards = () => Array.from(document.querySelectorAll('#hand .card'))
 function bounds(el) {
   const r = el.getBoundingClientRect(),
     stage = $('stage').getBoundingClientRect(),
-    m = 1600 / stage.width
+    m = pocket.matches ? 1 : 1600 / stage.width
   return {
     x: ((r.left + r.right) / 2 - stage.left) * m,
     y: ((r.top + r.bottom) / 2 - stage.top) * m,
@@ -41,7 +41,11 @@ function toss(el, from, pile, played, burn, delay) {
           opacity: 1,
           offset: 0.48,
         },
-        { transform: 'translateY(-196px) scale(.72) rotate(-8deg)', filter: 'brightness(2)', opacity: 0 },
+        {
+          transform: 'translateY(-196px) scale(.72) rotate(-8deg)',
+          filter: 'brightness(2)',
+          opacity: 0,
+        },
       ]
     : [
         { transform: 'translate(0,0) scale(1)', opacity: 1 },
@@ -75,7 +79,14 @@ function takeHand(index = -1) {
   cards.forEach((el, j) => {
     if (index >= 0 ? !all && j !== index : s.b.keep) keep.push(boxes[j])
     else {
-      toss(el, boxes[j], pile, index === j, index === j && info(s.b.hand[j]).burn, index === j ? 0 : j * 21)
+      toss(
+        el,
+        boxes[j],
+        pile,
+        index === j,
+        index === j && info(s.b.hand[j]).burn,
+        index === j ? 0 : j * 21,
+      )
       el.style.visibility = 'hidden'
     }
   })
@@ -83,6 +94,19 @@ function takeHand(index = -1) {
 }
 function dealHand(before = [], delay = 0) {
   if (reduced.matches || s.screen !== 'battle') return
+  if (pocket.matches) {
+    handCards().forEach((el, i) => {
+      if (i >= before.length)
+        el.animate(
+          [
+            { opacity: 0, transform: 'translateY(16px) rotate(-5deg)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 225, delay: delay + (i - before.length) * 38, fill: 'backwards' },
+        )
+    })
+    return
+  }
   const cards = handCards(),
     pile = bounds(document.querySelector('#piles .back'))
   const boxes = cards.map(bounds)
@@ -126,7 +150,12 @@ function dealHand(before = [], delay = 0) {
             transform: 'perspective(700px) rotateY(-4deg) rotate(2deg) scale(1.015)',
             offset: 0.79,
           },
-          { pointerEvents: 'auto', translate: '0px 0px', transform: getComputedStyle(el).transform, opacity: 1 },
+          {
+            pointerEvents: 'auto',
+            translate: '0px 0px',
+            transform: getComputedStyle(el).transform,
+            opacity: 1,
+          },
         ],
         { duration: 495, delay: wait, easing: 'cubic-bezier(.25,.51,.36,1)', fill: 'backwards' },
       )
@@ -143,6 +172,7 @@ function closeGap(index, boxes) {
   playButton.textContent = 'In flight'
   const cards = handCards()
   if (cards.length <= 1 || !boxes.length) return
+  if (pocket.matches) return
   const dx = (parseFloat(cards[1].style.left) - parseFloat(cards[0].style.left)) / 2
   let slot = 0
   cards.forEach((el, j) => {

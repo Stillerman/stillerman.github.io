@@ -124,13 +124,13 @@ function holding(t, amount) {
   const u = film ? 1 : 0
   const lift = reduced.matches ? 0 : Math.max(0, 1 - (performance.now() - launched) / 900)
   const approach = 1 - amount
-  const x = 184 + drift * 6 + approach * 108 + u * 123 - 265 * lift ** 2
+  const x = (pocket.matches ? 409 : 184) + drift * 6 + approach * 108 + u * 123 - 265 * lift ** 2
   const y =
-    (film ? 498 : training ? 487 : Math.min(531, Math.max(473, flightFloor + 113))) +
+    (pocket.matches ? 159 : film ? 498 : training ? 487 : Math.min(531, Math.max(473, flightFloor + 113))) +
     v * 7 -
     54 * approach +
     65 * lift ** 2
-  const w = (film ? 465 : 321) * (s.airframe === 'specter' ? 1.02 : 1)
+  const w = (pocket.matches ? 217 : film ? 465 : 321) * (s.airframe === 'specter' ? 1.02 : 1)
   airplaneRenderer.draw(
     s.airframe,
     x,
@@ -140,7 +140,7 @@ function holding(t, amount) {
     0.18 + 0.11 * v + 0.34 * approach,
     0.068 + 0.036 * Math.sin(t),
     t,
-    68,
+    pocket.matches ? 28 : 68,
     amount,
     0.1,
   )

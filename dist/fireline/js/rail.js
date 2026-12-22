@@ -105,6 +105,7 @@ function paintRail() {
     row = potential || activity.at(-1)
   const recent =
     s.screen !== 'map' && ['reward', 'battle', 'workshop', 'defeat', 'victory'].includes(s.screen)
+  const inspectHint = pocket.matches ? 'Tap for effects' : 'Hover for effects'
   const badge = potential
     ? potential.inspecting
       ? 'CARD'
@@ -123,8 +124,8 @@ function paintRail() {
     (row?.untargeted
       ? row.maybe.size
         ? '? Depends on aim'
-        : 'Hover for effects'
-      : (row && digest(row)) || 'Hover for effects') +
+        : inspectHint
+      : (row && digest(row)) || inspectHint) +
     '</small>'
   $('chain').classList.toggle('ahead', !!potential)
   const powers = currentPowers()
